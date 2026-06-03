@@ -1,0 +1,114 @@
+﻿@page "/register/{Id:int}"
+@rendermode InteractiveServer
+@inject UserSessionService Session
+@inject EventService EventService
+@using EventEase.Models
+@using EventEase.Services
+@using System.ComponentModel.DataAnnotations
+
+@inject UserSessionService Session
+
+<h3>Event Registration</h3>
+
+@if (SelectedEvent is not null)
+{
+    <p>
+        Registering for:
+        <strong>@SelectedEvent.EventName</strong>
+    </p>
+
+    <p>
+        Location: @SelectedEvent.Location
+    </p>
+}
+@if (Session.IsRegistered)
+{
+    <p style="color:green">
+        You are registered!
+    </p>
+}
+else
+{
+    <EditForm Model="@registration" OnValidSubmit="HandleSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div>
+            <label>Name:</label>
+            <InputText @bind-Value="registration.Name" />
+        </div>
+
+        <br />
+
+        <div>
+            <label>Email:</label>
+            <InputText @bind-Value="registration.Email" />
+        </div>
+
+        <br />
+        <button type="submit">
+        Register
+    </button>
+        <a href="/events" class="btn btn-secondary">
+            Back to Events
+        </a>
+       
+    </EditForm>
+}
+
+@if (Session.IsRegistered)
+{
+    <hr />
+
+    <h4>Registration Successful</h4>
+
+    <p>
+        Welcome, <strong>@Session.UserName</strong>
+    </p>
+
+    <p>
+        You are registered for:
+        <strong>@SelectedEvent?.EventName</strong>
+    </p>
+
+    <p>
+        Email: @Session.UserEmail
+    </p>
+
+    <p>
+        Current Attendance:
+        @SelectedEvent?.AttendanceCount participants
+    </p>
+    <a href="/events" class="btn btn-secondary">
+        Explore more events
+    </a>
+}
+
+@code {
+
+    private Registration registration = new();
+
+    private void HandleSubmit()
+    {
+        if (Session.IsRegistered)
+            return;
+
+        Session.UserName = registration.Name;
+        Session.UserEmail = registration.Email;
+
+        if (SelectedEvent is not null)
+        {
+            Session.RegisteredEventId = SelectedEvent.Id;
+            SelectedEvent.AttendanceCount++;
+        }
+    }
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event? SelectedEvent;
+    protected override void OnInitialized()
+    {
+        SelectedEvent = EventService.Events
+            .FirstOrDefault(e => e.Id == Id);
+    }
+}

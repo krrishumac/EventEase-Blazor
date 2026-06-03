@@ -1,0 +1,22 @@
+﻿@page "/events"
+@using EventEase.Services
+@inject EventService EventService
+@using EventEase.Models
+
+<PageTitle>Events</PageTitle>
+
+<h3>Upcoming Events</h3>
+
+@foreach (var evt in Events)
+{
+    <EventCard @key="evt.Id" EventData="evt" />
+}
+
+@code {
+    private List<Event> Events = new();
+
+    protected override void OnInitialized()
+    {
+        Events = EventService.Events;
+    }
+}

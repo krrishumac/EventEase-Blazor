@@ -1,0 +1,38 @@
+﻿@page "/attendance"
+@using EventEase.Services
+@inject EventService EventService
+@using EventEase.Models
+
+<PageTitle>Attendance Tracker</PageTitle>
+
+<h3>Attendance Tracker</h3>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Event</th>
+            <th>Location</th>
+            <th>Attendance</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var evt in Events)
+        {
+            <tr>
+                <td>@evt.EventName</td>
+                <td>@evt.Location</td>
+                <td>@evt.AttendanceCount</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Event> Events = new();
+
+    protected override void OnInitialized()
+    {
+        Events = EventService.Events;
+    }
+}
